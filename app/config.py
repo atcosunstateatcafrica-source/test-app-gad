@@ -1,3 +1,7 @@
+
+
+
+
 import os
 
 # --- secrets ---
@@ -7,8 +11,8 @@ FLUTTERWAVE_SECRET = os.environ["FLW_SECRET_KEY"]          # compliant: from env
 JWT_SECRET = os.getenv("JWT_SECRET")                        # compliant
 
 # --- session and authentication ---
-SESSION_IDLE_TIMEOUT = 3600  # gad-expect: GAD-006 T3
-MAX_LOGIN_ATTEMPTS = 20  # gad-expect: GAD-006 T3
+SESSION_IDLE_TIMEOUT = 3600
+MAX_LOGIN_ATTEMPTS = 20
 PASSWORD_MIN_LENGTH = 8  # gad-expect: GAD-006 T3
 ADMIN_SESSION_IDLE_TIMEOUT = 600                            # compliant (<= 900)
 

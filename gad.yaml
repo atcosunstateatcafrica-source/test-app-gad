@@ -1,0 +1,16 @@
+# Project declaration read by GAD's context detector
+project: naira-pay-demo
+industries: [fintech]
+jurisdictions: [NG, EU]
+entity_types: [psp]
+org:                       # org SOP pack: names of this company's own guards
+  mfa_guard: require_mfa
+  audit_logger: audit_log
+  consent_check: validate_consent
+  human_review: queue_for_human_review
+  mask_fn: mask_identifier
+  notify_fn: notify_account_holder
+ai:                        # AI layer (python -m ai explain); the fake model makes no network call and costs nothing
+  enabled: true
+  accept_terms: true       # required with enabled: redacted excerpts go to the named model provider
+  provider: fake

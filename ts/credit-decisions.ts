@@ -1,0 +1,42 @@
+// TypeScript automated decisions for the naira-pay-demo fixture (GAD-012: decisions are recorded;
+// GAD-009: model-driven declines have a human-review path).
+
+// --- a model decides an outcome for a person, with no record or a record with no model version ---
+
+export async function decideLoan(application: { features: number[] }, model: Model) {  // gad-expect: GAD-012 gad-expect: GAD-009
+  const score = await model.predict(application.features);
+  return score < 0.4 ? "declined" : "approved";
+}
+
+export class RiskService {
+  constructor(private readonly riskModel: Model, private readonly decisionLog: DecisionLog) {}
+
+  async decideOverdraft(customer: { id: string; features: number[] }) {
+    const approved = (await this.riskModel.predict(customer.features)) > 0.7;
+    await this.decisionLog.record({ customerId: customer.id, approved });  // gad-expect: GAD-012
+    return approved;
+  }
+
+  // --- compliant lookalikes ---
+
+  async assessRisk(customer: { id: string; features: number[] }) {  // compliant: risk class only, no approve/decline outcome
+    const risk = await this.riskModel.classify(customer.features);
+    await this.decisionLog.record({ customerId: customer.id, risk });
+    return risk;
+  }
+
+  async approveCreditLimit(customer: { id: string; income: number }) {  // compliant: hand-written rule, no model decides
+    const limit = customer.income * 3;
+    await this.decisionLog.record({ customerId: customer.id, limit, ruleVersion: "limits-2026.11" });
+    return limit;
+  }
+}
+
+export const evaluateClaim = async (claim: { amount: number }) => {  // compliant: hand-written rule, no model decides
+  if (claim.amount > 1000) return "refer";
+  return "approve";
+};
+
+export function formatName(customer: { name: string }) {  // compliant: not a decision
+  return customer.name.trim();
+}

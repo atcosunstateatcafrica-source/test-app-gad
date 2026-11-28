@@ -1,0 +1,3 @@
+artifact:
+  - {rule: GAD-027, evidence: breach-log, result: incomplete}
+  - {rule: GAD-037, evidence: retention-schedule, result: incomplete}

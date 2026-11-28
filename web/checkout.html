@@ -1,0 +1,25 @@
+<!-- Checkout page: card details are entered here, so PCI DSS 6.4.3 applies to every script -->
+<html>
+<head>
+  <script src="https://js.paystack.co/v1/inline.js"></script>  <!-- gad-expect: GAD-021 -->
+  <script src="//cdn.example-analytics.com/track.js"></script>  <!-- gad-expect: GAD-021 -->
+  <script src="https://cdn.example.com/widget.js" integrity=""></script>  <!-- gad-expect: GAD-021 -->
+  <!-- gad-expect: GAD-021 --><script
+    src="https://checkout.example-psp.com/sdk.js"
+    async></script>
+  <script src="https://cdn.example.com/lib.js" data-integrity="sha384-abc"></script>  <!-- gad-expect: GAD-021 -->
+  <script src="https://cdn.jsdelivr.net/npm/card-mask@1.0.0/dist/mask.js"
+          integrity="sha384-oqVuAfXRKap7fdgcCY5uykM6+R9GqQ8K/uxy9rx7HNQlGYl1kPzQho1wx4JwY8wC"
+          crossorigin="anonymous"></script>  <!-- compliant: SRI on a multi-line tag -->
+  <script integrity="sha384-oqVuAfXRKap7fdgcCY5uykM6+R9GqQ8K/uxy9rx7HNQlGYl1kPzQho1wx4JwY8wC" crossorigin="anonymous" src="https://cdn.example.com/v2.js"></script>  <!-- compliant: integrity before src -->
+  <script src="/static/js/checkout.js"></script>  <!-- compliant: same-site script, outside how_to_check -->
+  <script data-src="https://cdn.example.com/lazy.js"></script>  <!-- compliant: data-src is not src -->
+  <script>window.CHECKOUT_REF = "abc123";</script>  <!-- compliant: inline script, no src -->
+</head>
+<body>
+  <form action="/pay" method="post">
+    <input name="card_number" autocomplete="cc-number">
+    <button type="submit">Pay</button>
+  </form>
+</body>
+</html>

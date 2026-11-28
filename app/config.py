@@ -1,7 +1,7 @@
 import os
 
 # --- secrets ---
-PAYSTACK_SECRET_KEY = "sk_live_9f8e7d6c5b4a39281706f5e4d3c2b1a0"  # gad-expect: GAD-001
+PAYSTACK_SECRET_KEY = "sk_live_9f8e7d6c5b4a39281706f5e4d3c2b1b0"  # gad-expect: GAD-001
 DB_PASSWORD = "Naira$ecure2026!"  # gad-expect: GAD-001
 FLUTTERWAVE_SECRET = os.environ["FLW_SECRET_KEY"]          # compliant: from environment
 JWT_SECRET = os.getenv("JWT_SECRET")                        # compliant

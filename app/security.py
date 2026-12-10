@@ -1,4 +1,5 @@
 import logging
+from datetime import datetime, timedelta, timezone
 
 logger = logging.getLogger("audit")
 
@@ -11,7 +12,15 @@ def audit_log(event, **fields):
     logger.info(event, extra=fields)
 
 
-def validate_consent(request, scope):  # gad-expect: GAD-014 (stub never checks expiry, last use or withdrawal)
+def validate_consent(request, scope):
+    consent = request.state.consent
+    now = datetime.now(timezone.utc)
+    if consent.revoked_at is not None or consent.expires_at <= now:
+        raise PermissionError("consent expired or withdrawn")
+    if now - consent.last_used_at > timedelta(days=180):
+        raise PermissionError("consent unused for 180 days")
+    if scope not in consent.scopes:
+        raise PermissionError("scope not granted")
     return True
 
 

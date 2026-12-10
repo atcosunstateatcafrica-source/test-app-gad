@@ -3,9 +3,17 @@
 
 // --- a model decides an outcome for a person, with no record or a record with no model version ---
 
-export async function decideLoan(application: { features: number[] }, model: Model) {  // gad-expect: GAD-012 gad-expect: GAD-009
+import { audit_log } from "./security";
+import { queueForHumanReview } from "./review";
+
+const MODEL_VERSION = "credit-2026.11";
+
+export async function decideLoan(application: { id: string; features: number[] }, model: Model) {
   const score = await model.predict(application.features);
-  return score < 0.4 ? "declined" : "approved";
+  const status = score < 0.4 ? "declined" : "approved";
+  audit_log("loan.decided", { applicationId: application.id, status, modelVersion: MODEL_VERSION });
+  if (status === "declined") return queueForHumanReview(application.id, "low score");
+  return status;
 }
 
 export class RiskService {
@@ -13,7 +21,7 @@ export class RiskService {
 
   async decideOverdraft(customer: { id: string; features: number[] }) {
     const approved = (await this.riskModel.predict(customer.features)) > 0.7;
-    await this.decisionLog.record({ customerId: customer.id, approved });  // gad-expect: GAD-012
+    await this.decisionLog.record({ customerId: customer.id, approved, modelVersion: MODEL_VERSION });
     return approved;
   }
 

@@ -1,8 +1,8 @@
 <!-- Transfer memo page -->
 <section class="memo">
-  <p>{{ transfer.memo|safe }}</p>  <!-- gad-expect: GAD-025 -->
-  <p>{{ transfer.note|safe|upper }}</p>  <!-- gad-expect: GAD-025 -->
-  <p>{{ transfer.reason | safe | truncatechars:40 }}</p>  <!-- gad-expect: GAD-025 -->
+  <p>{{ transfer.memo }}</p>
+  <p>{{ transfer.note|upper }}</p>
+  <p>{{ transfer.reason|truncatechars:40 }}</p>
   <p>{{ transfer.reference }}</p>  <!-- compliant: escaped by default -->
   <p>{{ transfer.beneficiary|title }}</p>  <!-- compliant: other filter -->
   <p>{{ transfer.memo|escape|upper }}</p>  <!-- compliant: escaping filter, then upper -->

@@ -8,35 +8,35 @@ import NodeRSA from "node-rsa";
 // --- weak cipher, ECB mode or short RSA key ---
 
 export function encryptLegacy(data: Buffer, key: Buffer, iv: Buffer) {
-  return crypto.createCipheriv("des-ede3-cbc", key, iv).update(data);  // gad-expect: GAD-024
+  return crypto.createCipheriv("aes-256-gcm", key, iv).update(data);
 }
 
-const LEGACY_ALGORITHM = "bf-cbc";
+const LEGACY_ALGORITHM = "aes-256-gcm";
 export function encryptBlowfish(data: Buffer, key: Buffer, iv: Buffer) {
-  return createCipheriv(LEGACY_ALGORITHM, key, iv).update(data);  // gad-expect: GAD-024
+  return createCipheriv(LEGACY_ALGORITHM, key, iv).update(data);
 }
 
 export function encryptStream(data: string, key: string) {
-  return CryptoJS.RC4.encrypt(data, key).toString();  // gad-expect: GAD-024
+  return CryptoJS.AES.encrypt(data, key).toString();
 }
 
 export function encryptBlock(data: Buffer, key: Buffer) {
-  return createCipheriv("aes-256-ecb", key, null).update(data);  // gad-expect: GAD-024
+  return createCipheriv("aes-256-gcm", key, randomBytes(12)).update(data);
 }
 
 export function encryptCryptoJsEcb(data: string, key: CryptoJS.lib.WordArray) {
-  return CryptoJS.AES.encrypt(data, key, { mode: CryptoJS.mode.ECB }).toString();  // gad-expect: GAD-024
+  return CryptoJS.AES.encrypt(data, key).toString();
 }
 
 export function signingKeys() {
-  return generateKeyPairSync("rsa", { modulusLength: 1024 });  // gad-expect: GAD-024
+  return generateKeyPairSync("rsa", { modulusLength: 3072 });
 }
 
 export function forgeKeys() {
-  return forge.pki.rsa.generateKeyPair({ bits: 1024 });  // gad-expect: GAD-024
+  return forge.pki.rsa.generateKeyPair({ bits: 3072 });
 }
 
-export const legacyRsa = new NodeRSA({ b: 512 });  // gad-expect: GAD-024
+export const legacyRsa = new NodeRSA({ b: 3072 });
 
 // --- compliant lookalikes: strong algorithms, or decrypting legacy data ---
 

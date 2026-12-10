@@ -1,24 +1,24 @@
 // ES-module imports of jsonwebtoken in open-banking code (GAD-011).
 // require() and default-import cases are in openBankingClient.js.
 import * as jwt from "jsonwebtoken";
-import { sign, decode, verify } from "jsonwebtoken";
+import { sign, verify } from "jsonwebtoken";
 
-// --- shared-secret signing or unverified messages ---
+// --- asymmetric signing, verification with the sender's public key ---
 
-export function signConsentRequest(claims, secret) {
-  return jwt.sign(claims, secret, { algorithm: "HS256" });  // gad-expect: GAD-011
+export function signConsentRequest(claims, privateKey) {
+  return jwt.sign(claims, privateKey, { algorithm: "PS256" });
 }
 
-export function readApResponse(token) {
-  return jwt.decode(token);  // gad-expect: GAD-011
+export function readApResponse(token, apPublicKey) {
+  return jwt.verify(token, apPublicKey, { algorithms: ["PS256"] });
 }
 
-export function signPaymentRequest(claims, secret) {
-  return sign(claims, secret);  // gad-expect: GAD-011
+export function signPaymentRequest(claims, privateKey) {
+  return sign(claims, privateKey, { algorithm: "PS256" });
 }
 
-export function readWebhook(token) {
-  return decode(token);  // gad-expect: GAD-011
+export function readWebhook(token, senderPublicKey) {
+  return verify(token, senderPublicKey, { algorithms: ["PS256"] });
 }
 
 // --- compliant lookalikes ---

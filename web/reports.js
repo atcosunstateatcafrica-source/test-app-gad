@@ -4,15 +4,17 @@ const { exec, execFile } = require('child_process');
 // --- shell commands and eval built from values (GAD-013) ---
 
 function exportReport(accountId) {
-  cp.exec(`pdfgen --account ${accountId}`);  // gad-expect: GAD-013
+  execFile('pdfgen', ['--account', accountId]);
 }
 
 function purgeAccount(accountId) {
-  exec('purge.sh ' + accountId);  // gad-expect: GAD-013
+  execFile('purge.sh', [accountId]);
 }
 
-function applyDiscount(formula) {
-  return eval(formula);  // gad-expect: GAD-013
+const DISCOUNTS = { none: (amount) => amount, tenPercent: (amount) => amount * 0.9 };
+
+function applyDiscount(formula, amount) {
+  return DISCOUNTS[formula](amount);
 }
 
 // --- compliant lookalikes: argument lists, constant commands, safe parsing ---

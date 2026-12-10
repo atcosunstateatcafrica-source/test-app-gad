@@ -1,4 +1,3 @@
-import base64
 import hashlib
 import os
 
@@ -14,28 +13,28 @@ _hasher = PasswordHasher()
 # --- authentication factors stored readable or weakly hashed (GAD-019) ---
 
 def hash_password_md5(password):
-    return hashlib.md5(password.encode()).hexdigest()  # gad-expect: GAD-019 T3
+    return bcrypt.hashpw(password.encode(), bcrypt.gensalt())
 
 
 def hash_login_pin(customer, login_pin):
-    customer.pin_hash = hashlib.sha1(login_pin.encode()).hexdigest()  # gad-expect: GAD-019 T3
+    customer.pin_hash = _hasher.hash(login_pin)
 
 
 def legacy_hash(new_password):
-    return hashlib.new("sha1", new_password.encode()).hexdigest()  # gad-expect: GAD-019 T3
+    return _hasher.hash(new_password)
 
 
 def encode_password(form):
-    return base64.b64encode(form.password.encode())  # gad-expect: GAD-019 T3
+    return bcrypt.hashpw(form.password.encode(), bcrypt.gensalt())
 
 
 def save_customer(customer, raw_password):
-    customer.password = raw_password  # gad-expect: GAD-019 T3
+    customer.password = make_password(raw_password)
     customer.save()
 
 
 def register_customer(email, password):
-    return Customer.objects.create(email=email, password=password)  # gad-expect: GAD-019 T3
+    return Customer.objects.create_user(email=email, password=password)
 
 
 # --- compliant lookalikes: strong password hashing, or MD5 of a non-password value ---

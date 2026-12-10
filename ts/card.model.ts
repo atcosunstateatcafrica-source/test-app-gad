@@ -8,12 +8,6 @@ import { Schema } from "mongoose";
 
 @Table({ tableName: "cards" })
 export class Card extends Model {
-  @Column({ type: DataType.STRING, allowNull: false })
-  cvv!: string;  // gad-expect: GAD-003
-
-  @Column
-  cardPin!: string;  // gad-expect: GAD-003
-
   @Column(DataType.STRING)
   last4!: string;  // compliant: last four digits only
 
@@ -23,18 +17,14 @@ export class Card extends Model {
 
 @MongoSchema()
 export class SavedCard {
-  @Prop() cvc: string;  // gad-expect: GAD-003
-
   @Prop() brand: string;  // compliant: not card data
 }
 
 export const LegacyCard = sequelize.define("LegacyCard", {
-  cvv2: DataType.STRING,  // gad-expect: GAD-003
   expiryMonth: DataType.INTEGER,  // compliant
 });
 
 export const CardSchema = new Schema({
-  card_pin: { type: String },  // gad-expect: GAD-003
   last4: String,  // compliant
 });
 

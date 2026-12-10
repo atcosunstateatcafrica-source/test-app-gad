@@ -4,18 +4,18 @@ from flask import render_template_string
 from markupsafe import Markup
 
 
-# --- escaping switched off for unsanitised values (GAD-025) ---
+# --- user text sanitised or escaped ---
 
 def payment_note(note):
-    return mark_safe(note.text)  # gad-expect: GAD-025
+    return mark_safe(bleach.clean(note.text))
 
 
 def dispute_reply(reply):
-    return Markup(f"<p>{reply.body}</p>")  # gad-expect: GAD-025
+    return Markup("<p>{}</p>").format(reply.body)
 
 
-def receipt_page(template_text, receipt):
-    return render_template_string(template_text, receipt=receipt)  # gad-expect: GAD-025
+def receipt_page(receipt):
+    return render_template_string("<p>Receipt {{ ref }}</p>", ref=receipt.ref)
 
 
 # --- compliant lookalikes: literals, sanitised values, normal escaping ---

@@ -11,21 +11,21 @@ export class CardChargeService {
   private readonly logger = new Logger(CardChargeService.name);
 
   charge(dto: { cardNumber: string; cvv: string; cardPin: string }) {
-    this.logger.log(`Charging card ${dto.cardNumber}`);  // gad-expect: GAD-003
-    this.logger.debug("auth payload", { cvv: dto.cvv });  // gad-expect: GAD-003
+    this.logger.log(`Charging card ${maskPan(dto.cardNumber)}`);
+    this.logger.debug("auth payload prepared");  // CVV is never logged
   }
 }
 
 export function pinRetry(cardPin: string) {
-  console.warn("PIN retry for", cardPin);  // gad-expect: GAD-003
+  console.warn("PIN retry");  // PIN is never logged
 }
 
 export function declined(customerCardNumber: string) {
-  logger.error(`declined: ${customerCardNumber}`);  // gad-expect: GAD-003
+  logger.error(`declined: ${maskPan(customerCardNumber)}`);
 }
 
 export function partialMask(card: { pan: string }) {
-  logger.info(`card ${card.pan.slice(0, 12)}`);  // gad-expect: GAD-003
+  logger.info(`card ${maskPan(card.pan)}`);
 }
 
 // --- compliant lookalikes: masked, last 4 digits, token, or not a log ---

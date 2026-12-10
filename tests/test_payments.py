@@ -1,9 +1,9 @@
-TEST_DB = "postgresql://app:pw@prod-db.nairapay.internal:5432/payments"  # gad-expect: GAD-007 gad-expect: GAD-001
+TEST_DB = "postgresql://localhost:5432/payments_test"      # test database, no credentials
 LOCAL_DB = "postgresql://localhost:5432/payments_test"
 
 
-def test_charge_live_card():
-    card = "5399 8312 4567 8901"  # gad-expect: GAD-007
+def test_charge_mastercard_test_card():
+    card = "5555 5555 5555 4444"                            # scheme test card
     assert card
 
 

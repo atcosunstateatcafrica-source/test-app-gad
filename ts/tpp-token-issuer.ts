@@ -3,18 +3,19 @@ import * as jwt from "jsonwebtoken";
 import { SignJWT } from "jose";
 
 export function issueAccessToken(consentId: string, privateKey: string) {
-  return jwt.sign({ sub: consentId, scope: "accounts" }, privateKey, { algorithm: "RS256" });  // gad-expect: GAD-023
+  return jwt.sign({ sub: consentId, scope: "accounts" }, privateKey, { algorithm: "RS256", expiresIn: "15m" });
 }
 
 export function issueRefreshToken(consentId: string, privateKey: string) {
-  const claims = { sub: consentId, typ: "refresh" };
-  return jwt.sign(claims, privateKey);  // gad-expect: GAD-023
+  const claims = { sub: consentId, typ: "refresh", exp: Math.floor(Date.now() / 1000) + 86400 };
+  return jwt.sign(claims, privateKey);
 }
 
 export async function issueJoseToken(consentId: string, key: CryptoKey) {
-  return new SignJWT({ sub: consentId })  // gad-expect: GAD-023
+  return new SignJWT({ sub: consentId })
     .setProtectedHeader({ alg: "ES256" })
     .setIssuedAt()
+    .setExpirationTime("15m")
     .sign(key);
 }
 

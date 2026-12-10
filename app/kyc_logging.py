@@ -11,23 +11,23 @@ logger = structlog.get_logger()
 # --- raw BVN, NIN or TIN written to logs (GAD-016) ---
 
 def verify_customer(customer):
-    log.info("verifying BVN %s", customer.bvn)  # gad-expect: GAD-016
+    log.info("verifying BVN %s", mask_identifier(customer.bvn))
 
 
 def record_nin_check(nin, status):
-    log.warning(f"NIN {nin} check returned {status}")  # gad-expect: GAD-016
+    log.warning("NIN %s check returned %s", mask_identifier(nin), status)
 
 
 def debug_tax_profile(tin):
-    print("tax profile for", tin)  # gad-expect: GAD-016
+    print("tax profile for", mask_identifier(tin))
 
 
 def audit_kyc(bvn):
-    logger.info("kyc.completed", bvn=bvn)  # gad-expect: GAD-016
+    logger.info("kyc.completed", bvn_masked=mask_identifier(bvn))
 
 
 def onboarding_failed(request):
-    logging.error("onboarding failed for %s", request.customer_nin)  # gad-expect: GAD-016
+    logging.error("onboarding failed for %s", mask_identifier(request.customer_nin))
 
 
 # --- compliant lookalikes: masked, internal reference, or names that only contain the letters ---

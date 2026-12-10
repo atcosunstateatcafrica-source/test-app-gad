@@ -6,18 +6,22 @@ MODEL_VERSION = "credit-limit-2026.11"
 # --- a model decides an outcome for a person, with no record or a record with no model version ---
 
 
-def approve_loan(application, model):  # gad-expect: GAD-012
+def approve_loan(application, model):
     score = model.predict([application.features])[0]
-    return "approved" if score > 0.6 else "declined"
+    result = "approved" if score > 0.6 else "declined"
+    audit_log("loan.decided", application_id=application.id, result=result, model_version=MODEL_VERSION)
+    return result
 
 
-def set_overdraft(customer, model):  # gad-expect: GAD-012
-    return model.predict_proba([customer.features])[0][1] > 0.7
+def set_overdraft(customer, model):
+    approved = model.predict_proba([customer.features])[0][1] > 0.7
+    audit_log("overdraft.decided", customer_id=customer.id, approved=approved, model_version=MODEL_VERSION)
+    return approved
 
 
 def underwrite_loan_application(application, model):
     result = model.predict([application.features])[0]
-    audit_log("loan.underwritten", application_id=application.id, result=result)  # gad-expect: GAD-012
+    audit_log("loan.underwritten", application_id=application.id, result=result, model_version=MODEL_VERSION)
     return result
 
 

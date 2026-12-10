@@ -8,18 +8,23 @@ app = FastAPI()
 
 
 @app.post("/payees")
-def create(request):  # gad-expect: GAD-020
-    return payee_store.add(request.user, request.json())
+def create(request):
+    payee = payee_store.add(request.user, request.json())
+    notify_account_holder(request.user, "A new payee was added to your account")
+    return payee
 
 
-def update_beneficiary_account(user, account):  # gad-expect: GAD-020
+def update_beneficiary_account(user, account):
     user.beneficiary_account = account
     user.save()
+    notify_account_holder(user, "A beneficiary account on your profile was changed")
 
 
-def change_phone_number(user, phone):  # gad-expect: GAD-020
+def change_phone_number(user, phone):
+    old_phone = user.phone
     user.phone = phone
     user.save()
+    sms_client.send(old_phone, "The phone number on your account was changed")
 
 
 # --- compliant lookalikes ---

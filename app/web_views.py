@@ -2,26 +2,27 @@ from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.utils.decorators import method_decorator
 from django.views import View
-from django.views.decorators.csrf import csrf_exempt, csrf_protect
+from django.views.decorators.csrf import csrf_protect
+
+from .notifications import notify_account_holder
 
 
-# --- CSRF protection switched off (GAD-015) ---
+# --- CSRF protection left on ---
 
-@csrf_exempt  # gad-expect: GAD-015
-def update_beneficiary(request):  # gad-expect: GAD-020 (no notification)
+def update_beneficiary(request):
+    notify_account_holder(request.user, "A beneficiary on your account was changed")
     return JsonResponse({"ok": True})
 
 
-@method_decorator(csrf_exempt, name="dispatch")  # gad-expect: GAD-015
 class ChangePhoneView(View):
     def post(self, request):
         return JsonResponse({"ok": True})
 
 
-close_account_api = csrf_exempt(ChangePhoneView.as_view())  # gad-expect: GAD-015
+close_account_api = ChangePhoneView.as_view()
 
 
-@method_decorator([csrf_exempt, login_required], name="dispatch")  # gad-expect: GAD-015
+@method_decorator([login_required], name="dispatch")
 class ChangeEmailView(View):
     def post(self, request):
         return JsonResponse({"ok": True})

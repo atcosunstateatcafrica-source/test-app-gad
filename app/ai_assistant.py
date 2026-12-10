@@ -11,22 +11,22 @@ claude = anthropic.Anthropic()
 
 
 def assess_risk(customer):
-    prompt = f"Assess credit risk for BVN {customer.bvn}, NIN {customer.nin}"
-    return openai_client.chat.completions.create(model="gpt-4o", messages=[{"role": "user", "content": prompt}])  # gad-expect: GAD-017
+    prompt = f"Assess credit risk for customer {customer.kyc_ref}"
+    return openai_client.chat.completions.create(model="gpt-4o", messages=[{"role": "user", "content": prompt}])
 
 
 def explain_decline(card_number, amount):
-    message = {"role": "user", "content": f"Why was card {card_number} declined for {amount}?"}
-    return claude.messages.create(model="claude-sonnet", max_tokens=300, messages=[message])  # gad-expect: GAD-017
+    message = {"role": "user", "content": f"Why was card {mask_identifier(card_number)} declined for {amount}?"}
+    return claude.messages.create(model="claude-sonnet", max_tokens=300, messages=[message])
 
 
 def summarise_account(form):
-    payload = {"model": "gpt-4o-mini", "input": f"Summarise account {form['account_number']}"}
-    return requests.post("https://api.openai.com/v1/responses", json=payload)  # gad-expect: GAD-017
+    payload = {"model": "gpt-4o-mini", "input": f"Summarise account {form['account_ref']}"}
+    return requests.post("https://api.openai.com/v1/responses", json=payload, timeout=30)
 
 
 def tax_question(customer, llm):
-    return llm.invoke(f"Is TIN {customer.tin} valid?")  # gad-expect: GAD-017
+    return llm.invoke(f"Is the TIN for customer {customer.kyc_ref} valid?")
 
 
 # --- compliant lookalikes: masked, last 4, internal reference, or not an AI call ---

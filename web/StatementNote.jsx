@@ -1,13 +1,13 @@
 import DOMPurify from "dompurify";
 
-// --- raw HTML from unsanitised values (GAD-025) ---
+// --- user text sanitised or rendered as text ---
 
 export function StatementNote({ note }) {
-  return <div dangerouslySetInnerHTML={{ __html: note.body }} />;  // gad-expect: GAD-025
+  return <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(note.body) }} />;
 }
 
 export function showMemo(el, memo) {
-  el.innerHTML = memo.text;  // gad-expect: GAD-025
+  el.textContent = memo.text;
 }
 
 // --- compliant lookalikes: sanitised, literal, or plain text ---

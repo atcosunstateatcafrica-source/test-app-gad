@@ -64,5 +64,5 @@ def ledger_columns(cursor):
 
 
 def find_transfer(cursor, transfer_ref):
-    cursor.execute(f"SELECT * FROM transfers WHERE ref = '{transfer_ref}'")  # gad-expect: GAD-022
+    cursor.execute("SELECT * FROM transfers WHERE ref = %s", (transfer_ref,))
     return cursor.fetchone()

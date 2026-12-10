@@ -2,7 +2,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.utils.decorators import method_decorator
 from django.views import View
-from django.views.decorators.csrf import csrf_exempt, csrf_protect
+from django.views.decorators.csrf import csrf_protect
 
 from .notifications import notify_account_holder
 
@@ -45,6 +45,5 @@ def close_account(request):
     return JsonResponse({"ok": True})
 
 
-@csrf_exempt  # gad-expect: GAD-015
 def update_profile_photo(request):
     return JsonResponse({"ok": True})

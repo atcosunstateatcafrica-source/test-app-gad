@@ -31,5 +31,5 @@ def get_balance(req):                                       # compliant: not mon
 @require_mfa
 def create_refund(req):
     audit_log("refund.created", amount=req.amount)
-    log.info("refunding card %s", req.card_number)  # gad-expect: GAD-003
+    log.info("refunding card %s", mask_pan(req.card_number))
     return {"status": "ok"}

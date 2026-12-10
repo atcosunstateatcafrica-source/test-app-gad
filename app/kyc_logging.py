@@ -61,4 +61,4 @@ def confirm_bvn_saved(request, messages, bvn):
 
 
 def recheck_customer(customer):
-    log.info("re-checking BVN %s", customer.bvn)  # gad-expect: GAD-016
+    log.info("re-checking BVN %s", mask_identifier(customer.bvn))

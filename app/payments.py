@@ -25,3 +25,11 @@ def create_payout(req):                                     # compliant: MFA + a
 @app.get("/balance")
 def get_balance(req):                                       # compliant: not money-moving
     return {"balance": 0}
+
+
+@app.post("/refunds")
+@require_mfa
+def create_refund(req):
+    audit_log("refund.created", amount=req.amount)
+    log.info("refunding card %s", req.card_number)  # gad-expect: GAD-003
+    return {"status": "ok"}

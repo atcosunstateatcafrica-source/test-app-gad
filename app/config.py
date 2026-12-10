@@ -17,7 +17,3 @@ PASSWORD_MIN_LENGTH = 8  # gad-expect: GAD-006 T3
 ADMIN_SESSION_IDLE_TIMEOUT = 600                            # compliant (<= 900)
 
 DATABASE_URL = os.getenv("DATABASE_URL")
-
-
-postgresql://neondb_owner:npg_neRfNmy74OGd@ep-solitary-feather-bjh3lf98-pooler.c-3.eu-west-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require
-postgresql://neondb_owner:npg_neRfNmy74OGd@ep-solitary-feather-bjh3lf98.c-3.eu-west-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require

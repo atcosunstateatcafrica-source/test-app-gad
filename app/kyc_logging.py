@@ -58,3 +58,7 @@ def cert_status(pinning, nine_digit_mode):
 
 def confirm_bvn_saved(request, messages, bvn):
     messages.info(request, f"BVN {bvn} saved")  # compliant: message to the user, not a log
+
+
+def recheck_customer(customer):
+    log.info("re-checking BVN %s", mask_identifier(customer.bvn))

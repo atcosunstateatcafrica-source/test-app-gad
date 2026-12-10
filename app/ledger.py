@@ -61,3 +61,8 @@ def fx_rates(cursor):
 def ledger_columns(cursor):
     cursor.execute("SELECT id, amount, posted_at " + "FROM ledger_entries")  # compliant: literals only
     return cursor.fetchall()
+
+
+def find_transfer(cursor, transfer_ref):
+    cursor.execute(f"SELECT * FROM transfers WHERE ref = '{transfer_ref}'")  # gad-expect: GAD-022
+    return cursor.fetchone()

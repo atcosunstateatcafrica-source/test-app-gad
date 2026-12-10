@@ -1,17 +1,1 @@
-exceptions:
-  - id: "185ad779a46024d5"
-    rule: "GAD-017"
-    reason: "we are in a hurry please"
-    fix_plan: "Strip or replace identifiers with internal references before building the prompt; if personal data must be sent, record the s.41/s.43 transfer basis (s.41(2)) and the provider's processor obligations (s.29(1)(a))."
-    approver_role: "DPO"
-    approved_on: 2026-12-07
-    expires_on: 2027-01-06
-    record_id: "EX-0001"
-  - id: "20d768ca463841e0"
-    rule: "GAD-017"
-    reason: "jkhkjhkkjhkj"
-    fix_plan: "Strip or replace identifiers with internal references before building the prompt; if personal data must be sent, record the s.41/s.43 transfer basis (s.41(2)) and the provider's processor obligations (s.29(1)(a))."
-    approver_role: "DPO"
-    approved_on: 2026-12-07
-    expires_on: 2027-01-06
-    record_id: "EX-0004"
+

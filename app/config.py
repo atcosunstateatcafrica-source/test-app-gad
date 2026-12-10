@@ -17,3 +17,4 @@ PASSWORD_MIN_LENGTH = 12                                    # PCI DSS 8.3.6: pas
 ADMIN_SESSION_IDLE_TIMEOUT = 600                            # compliant (<= 900)
 
 DATABASE_URL = os.getenv("DATABASE_URL")
+

@@ -26,4 +26,4 @@ def modern_context():
 
 
 def verify_nin(nin):
-    return requests.post(BVN_URL, json={"nin": nin}, verify=False, timeout=10)  # gad-expect: GAD-002
+    return requests.post(BVN_URL, json={"nin": nin}, timeout=10)

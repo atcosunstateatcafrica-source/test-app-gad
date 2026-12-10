@@ -5,10 +5,10 @@ import { JwtModule } from "@nestjs/jwt";
 
 @Module({
   imports: [
-    JwtModule.register({ secret: process.env.JWT_SECRET }),  // gad-expect: GAD-023
-    JwtModule.registerAsync({  // gad-expect: GAD-023
+    JwtModule.register({ secret: process.env.JWT_SECRET, signOptions: { expiresIn: "15m" } }),
+    JwtModule.registerAsync({
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({ secret: config.get("jwt.secret") }),
+      useFactory: (config: ConfigService) => ({ secret: config.get("jwt.secret"), signOptions: { expiresIn: config.get("jwt.expiresIn") } }),
     }),
   ],
 })

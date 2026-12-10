@@ -12,8 +12,9 @@ export class TransfersController {
   constructor(private readonly svc: TransferService, private readonly auditService: AuditService) {}
 
   @Post()
-  create(@Body() dto: CreateTransferDto) {  // gad-expect: GAD-005 T3 gad-expect: GAD-008
-    // TODO: MFA and an audit entry (comments alone do not count)
+  @UseGuards(JwtAuthGuard, MfaGuard)
+  create(@Body() dto: CreateTransferDto) {
+    audit_log("transfer.created", { amount: dto.amount });
     return this.svc.create(dto);
   }
 
@@ -42,18 +43,19 @@ export class PayoutsController {
   }
 }
 
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, MfaGuard)
 @Controller("wallet")
 export class WalletController {
   constructor(private readonly svc: WalletService) {}
 
   @Post("withdrawals")
-  withdraw(@Body() dto: WithdrawDto) {  // gad-expect: GAD-005 T3 gad-expect: GAD-008
+  withdraw(@Body() dto: WithdrawDto) {
+    audit_log("withdrawal.created", { amount: dto.amount });
     return this.svc.withdraw(dto);
   }
 
   @Patch("payments/:id")
-  async updatePayment(@Param("id") id: string, @Body() dto: UpdatePaymentDto) {  // gad-expect: GAD-005 T3
+  async updatePayment(@Param("id") id: string, @Body() dto: UpdatePaymentDto) {
     audit_log("payment.updated", { id });
     return this.svc.updatePayment(id, dto);
   }
@@ -66,7 +68,8 @@ export class WalletController {
 
 const router = express.Router();
 
-router.post("/v1/transfers", async (req, res) => {  // gad-expect: GAD-005 T3 gad-expect: GAD-008
+router.post("/v1/transfers", requireMfa, async (req, res) => {
+  audit_log("transfer.created", { amount: req.body.amount });
   res.json(await transferService.create(req.body));
 });
 

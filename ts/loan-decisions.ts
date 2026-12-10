@@ -7,10 +7,11 @@ const MODEL_VERSION = "credit-2026.11";
 export class LoanDecisionService {
   constructor(private readonly creditModel: Model, private readonly decisionLog: DecisionLog) {}
 
-  async decideApplication(app: { id: string; features: number[] }) {  // gad-expect: GAD-009
+  async decideApplication(app: { id: string; features: number[] }) {
     const score = await this.creditModel.predict(app.features);
     const status = score < 0.4 ? "rejected" : "approved";
     await this.decisionLog.record({ applicationId: app.id, status, modelVersion: MODEL_VERSION });
+    if (status === "rejected") return queueForHumanReview(app.id, "low score");
     return { status };
   }
 
@@ -29,10 +30,11 @@ export class LoanDecisionService {
   }
 }
 
-export const decideLimitIncrease = async (req: { id: string; features: number[] }, model: Model) => {  // gad-expect: GAD-009
+export const decideLimitIncrease = async (req: { id: string; features: number[] }, model: Model) => {
   const risk = await model.classify(req.features);
   await decisionLog.record({ requestId: req.id, risk, modelVersion: MODEL_VERSION });
-  return risk === "high" ? "denied" : "approved";
+  if (risk === "high") return queueForHumanReview(req.id, "high risk");
+  return "approved";
 };
 
 export function checkDocuments(docs: { valid: boolean }) {  // compliant: hand-written rule, no model decides

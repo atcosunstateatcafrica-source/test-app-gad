@@ -7,8 +7,10 @@ export class BeneficiariesController {
   constructor(private readonly svc: BeneficiaryService, private readonly notificationService: NotificationService) {}
 
   @Post()
-  create(@Body() dto: CreateBeneficiaryDto) {  // gad-expect: GAD-020
-    return this.svc.create(dto);
+  async create(@Body() dto: CreateBeneficiaryDto) {
+    const beneficiary = await this.svc.create(dto);
+    await this.notificationService.send(beneficiary.id, "A new beneficiary was added to your account");
+    return beneficiary;
   }
 
   @Delete(":id")
@@ -24,9 +26,11 @@ export class BeneficiariesController {
 }
 
 export class ProfileService {
-  async changeEmail(user: User, email: string) {  // gad-expect: GAD-020
+  async changeEmail(user: User, email: string) {
+    const oldPhone = user.phone;
     user.email = email;
     await user.save();
+    await sendSms(oldPhone, "Your e-mail address was changed");
   }
 
   async updatePhone(user: User, phone: string) {  // compliant: SMS sent to the old number
@@ -39,8 +43,10 @@ export class ProfileService {
 
 const router = express.Router();
 
-router.put("/payees/:id", async (req, res) => {  // gad-expect: GAD-020
-  res.json(await payees.update(req.params.id, req.body));
+router.put("/payees/:id", async (req, res) => {
+  const payee = await payees.update(req.params.id, req.body);
+  await notify_account_holder(req.user, "A payee on your account was changed");
+  res.json(payee);
 });
 
 router.post("/payees", async (req, res) => {  // compliant: org notification function

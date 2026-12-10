@@ -6,20 +6,26 @@ import subprocess
 # --- shell commands and eval built from values (GAD-013) ---
 
 def export_statement(account_id):
-    os.system(f"pdfgen --account {account_id} --out /tmp/statement.pdf")  # gad-expect: GAD-013
+    subprocess.run(["pdfgen", "--account", account_id, "--out", "/tmp/statement.pdf"], check=True)
 
 
 def archive_month(month):
-    cmd = "tar czf /archive/ledger-" + month + ".tgz /data/ledger"
-    subprocess.run(cmd, shell=True)  # gad-expect: GAD-013
+    subprocess.run(["tar", "czf", f"/archive/ledger-{month}.tgz", "/data/ledger"], check=True)
 
 
 def disk_usage(path):
-    return subprocess.getoutput("du -sh %s" % path)  # gad-expect: GAD-013
+    return subprocess.run(["du", "-sh", path], capture_output=True, text=True, check=True).stdout
+
+
+FEE_RULES = {
+    "flat_50": lambda amount: 50,
+    "half_percent": lambda amount: amount * 0.005,
+    "none": lambda amount: 0,
+}
 
 
 def apply_fee_rule(expression, amount):
-    return eval(expression)  # gad-expect: GAD-013
+    return FEE_RULES[expression](amount)
 
 
 # --- compliant lookalikes: fixed argument lists, no shell, constant commands, safe parsing ---

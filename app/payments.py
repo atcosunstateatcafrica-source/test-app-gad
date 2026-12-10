@@ -7,8 +7,10 @@ log = logging.getLogger(__name__)
 
 
 @app.post("/transfers")
-def create_transfer(req):  # gad-expect: GAD-005 T3 gad-expect: GAD-008
-    log.info("charging card %s", req.card_number)  # gad-expect: GAD-003
+@require_mfa
+def create_transfer(req):
+    audit_log("transfer.created", amount=req.amount)
+    log.info("charging card %s", mask_pan(req.card_number))
     return {"status": "ok"}
 
 

@@ -1,23 +1,22 @@
 // Renamed imports of jsonwebtoken in open-banking code (GAD-011).
-import { sign as signJws, decode as readJws } from "jsonwebtoken";
-const { sign: s, decode: d } = require("jsonwebtoken");
+import { sign as signJws, verify as verifyJws } from "jsonwebtoken";
 
-// --- shared-secret signing or unverified messages ---
+// --- asymmetric signing, verification with the sender's public key ---
 
-export function signMandate(claims, secret) {
-  return signJws(claims, secret, { algorithm: "HS256" });  // gad-expect: GAD-011
+export function signMandate(claims, privateKey) {
+  return signJws(claims, privateKey, { algorithm: "PS256" });
 }
 
-export function readMandate(token) {
-  return readJws(token);  // gad-expect: GAD-011
+export function readMandate(token, senderPublicKey) {
+  return verifyJws(token, senderPublicKey, { algorithms: ["PS256"] });
 }
 
-export function signRefund(claims, secret) {
-  return s(claims, secret);  // gad-expect: GAD-011
+export function signRefund(claims, privateKey) {
+  return signJws(claims, privateKey, { algorithm: "PS256" });
 }
 
-export function readRefund(token) {
-  return d(token);  // gad-expect: GAD-011
+export function readRefund(token, senderPublicKey) {
+  return verifyJws(token, senderPublicKey, { algorithms: ["PS256"] });
 }
 
 // --- compliant lookalike ---

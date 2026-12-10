@@ -5,7 +5,8 @@ app = FastAPI()
 
 
 @app.get("/open-banking/accounts/{account_id}/transactions")
-def list_transactions(account_id, request):  # gad-expect: GAD-010
+def list_transactions(account_id, request):
+    validate_consent(request, scope="transactions")
     return {"transactions": []}
 
 

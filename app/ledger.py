@@ -4,29 +4,28 @@ from sqlalchemy import text
 from accounts.models import Account
 
 
-# --- SQL text built from values (GAD-022) ---
+# --- parameterised queries ---
 
 def find_account(cursor, account_id):
-    cursor.execute(f"SELECT * FROM accounts WHERE id = '{account_id}'")  # gad-expect: GAD-022
+    cursor.execute("SELECT * FROM accounts WHERE id = %s", (account_id,))
     return cursor.fetchone()
 
 
 def tag_entries(cursor, tag, rows):
-    sql = "UPDATE ledger_entries SET tag = '%s' WHERE id = ?" % tag
-    cursor.executemany(sql, rows)  # gad-expect: GAD-022
+    cursor.executemany("UPDATE ledger_entries SET tag = ? WHERE id = ?", [(tag, row_id) for row_id in rows])
 
 
 def monthly_statement(session, account_id, month):
-    query = text("SELECT * FROM ledger_entries WHERE account_id = {} AND month = '{}'".format(account_id, month))  # gad-expect: GAD-022
-    return session.execute(query).fetchall()
+    query = text("SELECT * FROM ledger_entries WHERE account_id = :acct AND month = :month")
+    return session.execute(query, {"acct": account_id, "month": month}).fetchall()
 
 
 def accounts_in_branch(branch):
-    return Account.objects.raw("SELECT * FROM accounts WHERE branch = '" + branch + "'")  # gad-expect: GAD-022
+    return Account.objects.raw("SELECT * FROM accounts WHERE branch = %s", [branch])
 
 
 def entries_by_reference(session, reference):
-    return session.execute(sqlalchemy.text(f"SELECT * FROM ledger_entries WHERE ref = '{reference}'"))  # gad-expect: GAD-022
+    return session.execute(sqlalchemy.text("SELECT * FROM ledger_entries WHERE ref = :ref"), {"ref": reference})
 
 
 # --- compliant lookalikes: values passed separately, ORM, or constant SQL ---

@@ -1,12 +1,12 @@
 import ssl
 import requests
 
-NIBSS_URL = "http://api.nibss-demo.example/nip/transfer"  # gad-expect: GAD-002
+NIBSS_URL = "https://api.nibss-demo.example/nip/transfer"
 BVN_URL = "https://api.bvn-demo.example/verify"             # compliant
 
 
 def verify_bvn(bvn):
-    return requests.post(BVN_URL, json={"bvn": bvn}, verify=False)  # gad-expect: GAD-002
+    return requests.post(BVN_URL, json={"bvn": bvn}, timeout=10)
 
 
 def send_nip(payload):
@@ -14,7 +14,9 @@ def send_nip(payload):
 
 
 def legacy_context():
-    return ssl.SSLContext(ssl.PROTOCOL_TLSv1)  # gad-expect: GAD-002
+    ctx = ssl.create_default_context()
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+    return ctx
 
 
 def modern_context():

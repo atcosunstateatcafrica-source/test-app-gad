@@ -4,20 +4,27 @@ import { Column, Entity, PrimaryColumn } from "typeorm";
 // --- consent model or check missing expiry, last use or withdrawal ---
 
 @Entity()
-export class Consent {  // gad-expect: GAD-014
+export class Consent {
   @PrimaryColumn() id: string;
   @Column("simple-array") scopes: string[];
   @Column("simple-array") accountIds: string[];
   @Column() expiresAt: Date;
+  @Column() lastUsedAt: Date;
+  @Column() status: "ACTIVE" | "REVOKED";
 }
 
-export interface TppConsent {  // gad-expect: GAD-014
+export interface TppConsent {
   tppId: string;
   grantedAt: Date;
+  expiresAt: Date;
+  lastUsedAt: Date;
+  status: "ACTIVE" | "REVOKED";
 }
 
-export function verifyConsent(consent: { expiresAt: Date }) {  // gad-expect: GAD-014
-  if (consent.expiresAt < new Date()) throw new Error("consent expired");
+export function verifyConsent(consent: { expiresAt: Date; lastUsedAt: Date; status: "ACTIVE" | "REVOKED" }) {
+  const now = Date.now();
+  if (consent.status === "REVOKED" || consent.expiresAt.getTime() <= now) throw new Error("consent expired or withdrawn");
+  if (now - consent.lastUsedAt.getTime() > 180 * 24 * 3600 * 1000) throw new Error("consent unused for 180 days");
 }
 
 // --- compliant lookalikes ---

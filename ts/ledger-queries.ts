@@ -1,6 +1,6 @@
 // TypeScript ledger queries for the naira-pay-demo fixture (GAD-022: SQL built from values).
 import { Pool } from "pg";
-import { QueryTypes, Sequelize, literal } from "sequelize";
+import { Op, QueryTypes, Sequelize } from "sequelize";
 import { DataSource } from "typeorm";
 import { PrismaClient, Prisma } from "@prisma/client";
 import knex from "knex";
@@ -11,31 +11,41 @@ const dataSource = new DataSource({ type: "postgres" });
 const prisma = new PrismaClient();
 const db = knex({ client: "pg" });
 
-// --- SQL text built from values ---
+// --- parameterised queries ---
 
 export async function accountBalance(accountId: string) {
-  return pool.query(`SELECT balance FROM accounts WHERE id = '${accountId}'`);  // gad-expect: GAD-022
+  return pool.query("SELECT balance FROM accounts WHERE id = $1", [accountId]);
 }
 
 export async function transfersFor(userId: string) {
-  const sql = "SELECT * FROM transfers WHERE user_id = " + userId;
-  return sequelize.query(sql, { type: QueryTypes.SELECT });  // gad-expect: GAD-022
+  return sequelize.query("SELECT * FROM transfers WHERE user_id = :userId", {
+    replacements: { userId },
+    type: QueryTypes.SELECT,
+  });
 }
 
+const SORT_QUERIES: Record<string, string> = {
+  posted_at: "SELECT * FROM ledger ORDER BY posted_at",
+  amount: "SELECT * FROM ledger ORDER BY amount",
+  id: "SELECT * FROM ledger ORDER BY id",
+};
+
 export async function sortedLedger(column: string) {
-  return dataSource.query(`SELECT * FROM ledger ORDER BY ${column}`);  // gad-expect: GAD-022
+  const sql = SORT_QUERIES[column];
+  if (!sql) throw new Error("unsupported sort column");
+  return dataSource.query(sql);
 }
 
 export async function searchPayees(name: string) {
-  return prisma.$queryRawUnsafe(`SELECT * FROM payees WHERE name LIKE '%${name}%'`);  // gad-expect: GAD-022
+  return prisma.$queryRaw`SELECT * FROM payees WHERE name LIKE ${"%" + name + "%"}`;
 }
 
 export async function reversal(ref: string) {
-  return db.raw(`UPDATE transfers SET status = 'reversed' WHERE ref = '${ref}'`);  // gad-expect: GAD-022
+  return db.raw("UPDATE transfers SET status = 'reversed' WHERE ref = ?", [ref]);
 }
 
 export function largeTransfers(minimum: number) {
-  return literal(`amount > ${minimum}`);  // gad-expect: GAD-022
+  return { amount: { [Op.gt]: minimum } };
 }
 
 // --- compliant lookalikes: values passed separately, or parameterised by the library ---

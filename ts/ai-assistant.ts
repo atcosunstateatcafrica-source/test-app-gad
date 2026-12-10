@@ -10,22 +10,22 @@ const gemini = new GoogleGenerativeAI(process.env.GEMINI_KEY ?? "").getGenerativ
 
 // --- identifiers reaching an external AI call ---
 
-export async function assessRisk(customer: { bvn: string; ninNumber: string }) {
-  const prompt = `Assess credit risk for BVN ${customer.bvn} and NIN ${customer.ninNumber}`;
-  return openai.chat.completions.create({ model: "gpt-4o", messages: [{ role: "user", content: prompt }] });  // gad-expect: GAD-017
+export async function assessRisk(customer: { kycRef: string }) {
+  const prompt = `Assess credit risk for customer ${customer.kycRef}`;
+  return openai.chat.completions.create({ model: "gpt-4o", messages: [{ role: "user", content: prompt }] });
 }
 
-export async function explainDecline(dto: { cardNumber: string; cvv: string }) {
-  return generateText({ model: aiOpenai("gpt-4o"), prompt: `Card ${dto.cardNumber} CVV ${dto.cvv} declined` });  // gad-expect: GAD-017
+export async function explainDecline(dto: { cardToken: string }) {
+  return generateText({ model: aiOpenai("gpt-4o"), prompt: `Card ${dto.cardToken} declined` });
 }
 
-export async function classifyAccount(accountNumber: string) {
-  return gemini.generateContent(`Which bank owns account ${accountNumber}?`);  // gad-expect: GAD-017
+export async function classifyAccount(bankCode: string) {
+  return gemini.generateContent(`Which bank has the code ${bankCode}?`);
 }
 
 export async function rawCall(req: { body: Record<string, string> }) {
-  const body = { model: "claude-sonnet", messages: [{ role: "user", content: req.body["bvn"] }] };
-  return axios.post("https://api.anthropic.com/v1/messages", body);  // gad-expect: GAD-017
+  const body = { model: "claude-sonnet", messages: [{ role: "user", content: req.body["question"] }] };
+  return axios.post("https://api.anthropic.com/v1/messages", body);
 }
 
 // --- compliant lookalikes ---

@@ -6,37 +6,37 @@ import { JwtModule } from "@nestjs/jwt";
 
 // --- violations ---
 
-export const PASSWORD_MIN_LENGTH = 8;  // gad-expect: GAD-006 T3
-export const MAX_LOGIN_ATTEMPTS = 20;  // gad-expect: GAD-006 T3
-export const SESSION_IDLE_TIMEOUT = 3600;  // gad-expect: GAD-006 T3
+export const PASSWORD_MIN_LENGTH = 12;
+export const MAX_LOGIN_ATTEMPTS = 10;
+export const SESSION_IDLE_TIMEOUT = 900;
 
 export class SetPasswordDto {
   @IsString()
-  @MinLength(8)  // gad-expect: GAD-006 T3
+  @MinLength(12)
   password!: string;
 }
 
 export const configuration = () => ({
   jwt: {
     secret: process.env.JWT_SECRET,
-    expiresIn: process.env.JWT_EXPIRES_IN || "24h",  // gad-expect: GAD-006 T3
-    persistentLoginExpiresIn: process.env.JWT_PERSISTENT_LOGIN_EXPIRES_IN ?? "30d",  // gad-expect: GAD-006 T3
+    expiresIn: process.env.JWT_EXPIRES_IN || "15m",
+    persistentLoginExpiresIn: process.env.JWT_PERSISTENT_LOGIN_EXPIRES_IN ?? "15m",
   },
 });
 
 export const envSchema = Joi.object({
-  JWT_EXPIRES_IN: Joi.string().default("8h"),  // gad-expect: GAD-006 T3
-  password: Joi.string().min(8).required(),  // gad-expect: GAD-006 T3
+  JWT_EXPIRES_IN: Joi.string().default("15m"),
+  password: Joi.string().min(12).required(),
 });
 
 export const jwtModule = JwtModule.register({
   secret: process.env.JWT_SECRET,
-  signOptions: { expiresIn: 86400 },  // gad-expect: GAD-006 T3
+  signOptions: { expiresIn: 900 },
 });
 
 export const sessionMiddleware = session({
   secret: process.env.SESSION_SECRET as string,
-  cookie: { maxAge: 86400000 },  // gad-expect: GAD-006 T3
+  cookie: { maxAge: 900000 },
 });
 
 // --- compliant lookalikes: within limits, or not a login/session setting ---

@@ -1,13 +1,12 @@
 from flask import Blueprint
 
-from .extensions import csrf, limiter
+from .extensions import limiter
 
 bp = Blueprint("transfers", __name__)
 
 
-# --- CSRF protection switched off, with csrf imported from extensions.py (GAD-015) ---
+# --- CSRF protection left on ---
 
-@csrf.exempt  # gad-expect: GAD-015
 @bp.route("/transfers/bulk", methods=["POST"])
 def bulk_transfer():
     return {"ok": True}

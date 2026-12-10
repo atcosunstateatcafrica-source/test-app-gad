@@ -7,3 +7,6 @@
 
 ## Affected Individuals
 - Notify affected individuals without undue delay and immediately where risk is high.
+
+## Breach Log
+- Keep a breach log (incident register) recording every personal data breach: the facts, its effects and the remedial action taken, whether or not it was reported to a regulator.

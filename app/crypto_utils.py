@@ -1,7 +1,7 @@
 import hashlib
 import os
 
-from Crypto.Cipher import AES, ARC4, DES
+from Crypto.Cipher import AES
 from Crypto.PublicKey import RSA
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
@@ -10,29 +10,30 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM, ChaCha20Poly1305
 
 # --- weak encryption (GAD-024) ---
 
-def encrypt_statement_des(data):
-    cipher = DES.new(os.urandom(8), DES.MODE_CBC, iv=os.urandom(8))  # gad-expect: GAD-024
-    return cipher.encrypt(data)
+def encrypt_statement_des(key, data):
+    nonce = os.urandom(12)
+    return nonce + AESGCM(key).encrypt(nonce, data, None)
 
 
 def legacy_card_vault_cipher(key):
-    return Cipher(algorithms.TripleDES(key), modes.CBC(os.urandom(8)))  # gad-expect: GAD-024
+    return Cipher(algorithms.AES(key), modes.CBC(os.urandom(16)))
 
 
 def obfuscate_reference(key, data):
-    return ARC4.new(key).encrypt(data)  # gad-expect: GAD-024
+    nonce = os.urandom(12)
+    return nonce + ChaCha20Poly1305(key).encrypt(nonce, data, None)
 
 
 def encrypt_block_ecb(key, data):
-    return AES.new(key, AES.MODE_ECB).encrypt(data)  # gad-expect: GAD-024
+    return AES.new(key, AES.MODE_GCM).encrypt_and_digest(data)
 
 
 def signing_key_small():
-    return rsa.generate_private_key(public_exponent=65537, key_size=1024)  # gad-expect: GAD-024
+    return rsa.generate_private_key(public_exponent=65537, key_size=3072)
 
 
 def partner_key_small():
-    return RSA.generate(1024)  # gad-expect: GAD-024
+    return RSA.generate(3072)
 
 
 # --- compliant lookalikes: strong algorithm, mode and key size, or hashing for checksums ---

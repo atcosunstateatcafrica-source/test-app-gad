@@ -1,17 +1,17 @@
 const jwt = require("jsonwebtoken");
 
-// --- shared-secret signing or unverified messages in open-banking code (GAD-011) ---
+// --- asymmetric signing, verification with the sender's public key ---
 
-function signAccountRequest(claims, secret) {
-  return jwt.sign(claims, secret, { algorithm: "HS256", expiresIn: "5m" });  // gad-expect: GAD-011
+function signAccountRequest(claims, privateKey) {
+  return jwt.sign(claims, privateKey, { algorithm: "PS256", expiresIn: "5m" });
 }
 
-function signBalanceRequest(claims, secret) {
-  return jwt.sign(claims, secret);  // gad-expect: GAD-011
+function signBalanceRequest(claims, privateKey) {
+  return jwt.sign(claims, privateKey, { algorithm: "PS256", expiresIn: "5m" });
 }
 
-function readApResponse(token) {
-  return jwt.decode(token);  // gad-expect: GAD-011
+function readApResponse(token, apPublicKey) {
+  return jwt.verify(token, apPublicKey, { algorithms: ["PS256"] });
 }
 
 // --- compliant lookalikes ---

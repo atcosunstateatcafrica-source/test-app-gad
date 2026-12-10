@@ -1,6 +1,7 @@
 // NestJS open-banking controllers for the naira-pay-demo fixture (GAD-010: consent checked on every call).
-import { Controller, Get, Param, Post, Req, UseGuards } from "@nestjs/common";
-import { ConsentGuard, JwtAuthGuard } from "./guards";
+import { Controller, Get, Param, Post, Req, UseGuards, UseInterceptors } from "@nestjs/common";
+import { ConsentGuard, JwtAuthGuard, MfaGuard } from "./guards";
+import { AuditInterceptor } from "./interceptors";
 import { validate_consent } from "./security";
 
 @Controller("open-banking/accounts")
@@ -8,7 +9,8 @@ export class OpenBankingAccountsController {
   constructor(private readonly consentService: ConsentService, private readonly svc: AccountsService) {}
 
   @Get(":id/transactions")
-  listTransactions(@Param("id") id: string) {  // gad-expect: GAD-010
+  @UseGuards(JwtAuthGuard, ConsentGuard)
+  listTransactions(@Param("id") id: string) {
     return this.svc.transactions(id);
   }
 
@@ -31,20 +33,21 @@ export class OpenBankingAccountsController {
   }
 }
 
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, ConsentGuard)
 @Controller("open-banking/beneficiaries")
 export class OpenBankingBeneficiariesController {
   @Get()
-  list() {  // gad-expect: GAD-010
+  list() {
     return [];
   }
 }
 
 @Controller("open-banking/payments")
-@UseGuards(JwtAuthGuard, ConsentGuard)
+@UseGuards(JwtAuthGuard, ConsentGuard, MfaGuard)
+@UseInterceptors(AuditInterceptor)
 export class OpenBankingPaymentsController {
   @Post()
-  create() {  // compliant for GAD-010: consent guard on the whole controller; gad-expect: GAD-005 T1 gad-expect: GAD-008
+  create() {
     return {};
   }
 }
@@ -52,7 +55,8 @@ export class OpenBankingPaymentsController {
 @Controller("users")
 export class UsersController {
   @Get("open-banking/statements")
-  statements() {  // gad-expect: GAD-010
+  @UseGuards(JwtAuthGuard, ConsentGuard)
+  statements() {
     return [];
   }
 

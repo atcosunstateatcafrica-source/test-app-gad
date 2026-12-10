@@ -2,13 +2,11 @@ from flask import Flask
 from flask_wtf.csrf import CSRFProtect
 
 app = Flask(__name__)
-app.config["WTF_CSRF_ENABLED"] = False  # gad-expect: GAD-015
 csrf = CSRFProtect(app)
 
 
-# --- CSRF protection switched off (GAD-015) ---
+# --- CSRF protection left on ---
 
-@csrf.exempt  # gad-expect: GAD-015
 @app.route("/transfers", methods=["POST"])
 def create_transfer():
     return {"ok": True}

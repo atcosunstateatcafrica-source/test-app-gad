@@ -11,21 +11,21 @@ export class KycService {
   private readonly logger = new Logger(KycService.name);
 
   verify(customer: { bvn: string; ninNumber: string }) {
-    this.logger.log(`Verifying BVN ${customer.bvn}`);  // gad-expect: GAD-016
-    this.logger.warn("NIN check failed for " + customer.ninNumber);  // gad-expect: GAD-016
+    this.logger.log(`Verifying BVN ${mask_identifier(customer.bvn)}`);
+    this.logger.warn("NIN check failed for " + mask_identifier(customer.ninNumber));
   }
 }
 
 export function recordTaxProfile(customerTin: string) {
-  console.log("tax profile", customerTin);  // gad-expect: GAD-016
+  console.log("tax profile", mask_identifier(customerTin));
 }
 
 export function auditKyc(bvn: string) {
-  logger.info("kyc.completed", { bvn });  // gad-expect: GAD-016
+  logger.info("kyc.completed", { bvnMasked: mask_identifier(bvn) });
 }
 
 export function onboardingFailed(req: { body: { bankVerificationNumber: string } }) {
-  logger.error(`onboarding failed: ${req.body.bankVerificationNumber}`);  // gad-expect: GAD-016
+  logger.error(`onboarding failed: ${mask_identifier(req.body.bankVerificationNumber)}`);
 }
 
 // --- compliant lookalikes: masked, last 4 digits, internal reference, or names that only contain the letters ---

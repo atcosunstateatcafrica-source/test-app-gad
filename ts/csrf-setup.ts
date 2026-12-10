@@ -8,22 +8,16 @@ const app = express();
 
 // --- protection switched off or told to skip state-changing requests ---
 
-const csrfProtection = csurf({ cookie: true, ignoreMethods: ["GET", "HEAD", "OPTIONS", "POST"] });  // gad-expect: GAD-015
-const { doubleCsrfProtection } = doubleCsrf({ getSecret: () => "s", ignoredMethods: ["GET", "DELETE"] });  // gad-expect: GAD-015
-app.use(lusca({ csrf: false, xframe: "SAMEORIGIN" }));  // gad-expect: GAD-015
-export const shieldConfig = { csrf: { enabled: false, exceptRoutes: [] } };  // gad-expect: GAD-015
-export const nextConfig = { experimental: { serverActions: { allowedOrigins: ["*"] } } };  // gad-expect: GAD-015
+const csrfProtection = csurf({ cookie: true, ignoreMethods: ["GET", "HEAD", "OPTIONS"] });
+const { doubleCsrfProtection } = doubleCsrf({ getSecret: () => process.env.CSRF_SECRET as string, ignoredMethods: ["GET", "HEAD", "OPTIONS"] });
+app.use(lusca({ csrf: true, xframe: "SAMEORIGIN" }));
+export const shieldConfig = { csrf: { enabled: true, exceptRoutes: [] } };
+export const nextConfig = { experimental: { serverActions: { allowedOrigins: ["app.naira-pay.ng"] } } };
 
-// --- CSRF skipped for some routes ---
+// --- CSRF applied to every route ---
 
-app.use((req: Request, res: Response, next: NextFunction) => {
-  if (req.path.startsWith("/transfers/bulk")) {  // gad-expect: GAD-015
-    return next();
-  }
-  return csrfProtection(req, res, next);
-});
-app.use((req, res, next) => (req.path === "/payees" ? next() : doubleCsrfProtection(req, res, next)));  // gad-expect: GAD-015
-app.use(csrfProtection.unless({ path: ["/settings/profile"] }));  // gad-expect: GAD-015
+app.use(csrfProtection);
+app.use(doubleCsrfProtection);
 
 // --- compliant lookalikes ---
 

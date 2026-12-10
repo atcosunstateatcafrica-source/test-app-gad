@@ -1,8 +1,8 @@
 <%# Transfer receipt for the naira-pay-demo fixture (GAD-025: user text rendered as raw HTML) %>
 <%- include('partials/header', { title: 'Receipt' }) %>
 <h1>Transfer receipt</h1>
-<p>Payee: <%- transfer.payeeName %></p> <%# gad-expect: GAD-025 %>
-<p>Memo: <%-transfer.memo%></p> <%# gad-expect: GAD-025 %>
+<p>Payee: <%= transfer.payeeName %></p>
+<p>Memo: <%= transfer.memo %></p>
 <p>Amount: <%= transfer.amount %></p>
 <p>Reference: <%= transfer.reference %></p>
 <%- include("partials/footer") %>

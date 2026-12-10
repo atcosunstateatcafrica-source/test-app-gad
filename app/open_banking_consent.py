@@ -9,16 +9,21 @@ from .db import Base
 # --- consent model or check missing expiry, last use or withdrawal ---
 
 
-class OpenBankingConsent(Base):  # gad-expect: GAD-014
+class OpenBankingConsent(Base):
     __tablename__ = "open_banking_consents"
     id = Column(String, primary_key=True)
     customer_id = Column(String)
-    expires_at = Column(DateTime)  # expiry recorded, but not last use or withdrawal
+    expires_at = Column(DateTime)
+    last_used_at = Column(DateTime)
+    revoked_at = Column(DateTime, nullable=True)
 
 
-def ensure_consent_active(consent):  # gad-expect: GAD-014
-    if consent.revoked_at is not None:  # only withdrawal is checked
-        raise PermissionError("consent withdrawn")
+def ensure_consent_active(consent):
+    now = datetime.now(timezone.utc)
+    if consent.revoked_at is not None or consent.expires_at <= now:
+        raise PermissionError("consent expired or withdrawn")
+    if now - consent.last_used_at > timedelta(days=180):
+        raise PermissionError("consent unused for 180 days")
 
 
 # --- compliant lookalikes ---

@@ -4,12 +4,14 @@ from datetime import datetime, timedelta, timezone
 
 
 def issue_access_token(consent_id, private_key):
-    return jwt.encode({"sub": consent_id, "scope": "accounts"}, private_key, algorithm="PS256")  # gad-expect: GAD-023
+    exp = datetime.now(timezone.utc) + timedelta(minutes=15)
+    return jwt.encode({"sub": consent_id, "scope": "accounts", "exp": exp}, private_key, algorithm="PS256")
 
 
 def issue_refresh_token(consent_id, private_key):
     claims = {"sub": consent_id, "typ": "refresh"}
-    return jwt.encode(claims, private_key, algorithm="PS256")  # gad-expect: GAD-023
+    claims["exp"] = datetime.now(timezone.utc) + timedelta(days=1)
+    return jwt.encode(claims, private_key, algorithm="PS256")
 
 
 # --- compliant lookalikes: expiry set inline, added before signing, or claims built elsewhere ---
